@@ -1,7 +1,7 @@
 {
-  "name": "user-auth-app",
+  "name": "nest-find",
   "version": "1.0.0",
-  "description": "Session-based user registration, login and data submission app (Express + MySQL).",
+  "description": "NEST FIND: session-based registration, login and data submission backend (Express + MySQL).",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -1,6 +1,6 @@
-# User Auth App
+# NEST FIND
 
-Session-based registration, login and data submission, built with Node.js, Express and MySQL.
+Authentication backend and starter frontend for NEST FIND: registration, login and data submission, built with Node.js, Express and MySQL.
 
 ## Features
 - Registration and login with bcrypt-hashed passwords (12 rounds)
@@ -24,7 +24,7 @@ Requires Node.js 18+ and MySQL 8+ (or MariaDB 10.5+).
 
 ```bash
 git clone https://github.com/wellingallan/WEB-APPLICATION.git
-cd WEB-APPLICATION
+cd WEB-APPLICATION   # rename the folder to NEST-FIND if you rename the repo
 npm install
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 ```
