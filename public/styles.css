@@ -54,6 +54,23 @@ button:hover {
 
 #message {
     text-align: center;
-    color: red;
     font-weight: bold;
+}
+
+#message.error { color: #c0392b; }
+#message.success { color: #1e8449; }
+
+#logout-btn {
+    background-color: #6c757d;
+}
+
+#logout-btn:hover {
+    background-color: #545b62;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 3px solid #80bdff;
+    outline-offset: 2px;
 }

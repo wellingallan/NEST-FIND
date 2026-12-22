@@ -11,12 +11,13 @@
         <h1>Submit Data</h1>
         <form id="data-form" method="POST" action="/submit">
             <label for="data-input">Data:</label>
-            <input type="text" id="data-input" name="data" required />
+            <input type="text" id="data-input" name="data" maxlength="2000" required />
             <button type="submit">Submit</button>
         </form>
-        <button id="logout-btn">Logout</button>
-        <div id="message"></div>
+        <button id="logout-btn" type="button">Logout</button>
+        <div id="message" role="alert" aria-live="polite"></div>
     </div>
+    <script src="common.js"></script>
     <script src="submit.js"></script>
 </body>
 </html>

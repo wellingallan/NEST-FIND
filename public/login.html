@@ -11,14 +11,15 @@
         <h1>Login</h1>
         <form id="login" method="POST" action="/login">
             <label for="login-username">Username:</label>
-            <input type="text" id="login-username" name="username" required />
+            <input type="text" id="login-username" name="username" autocomplete="username" required />
             <label for="login-password">Password:</label>
-            <input type="password" id="login-password" name="password" required />
+            <input type="password" id="login-password" name="password" autocomplete="current-password" required />
             <button type="submit">Login</button>
         </form>
         <p>Don't have an account? <a href="register.html">Register here</a></p>
-        <div id="message"></div>
+        <div id="message" role="alert" aria-live="polite"></div>
     </div>
+    <script src="common.js"></script>
     <script src="login.js"></script>
 </body>
 </html>
