@@ -1,5 +1,7 @@
 // End-to-end API test. Start the server first. Creates two throwaway accounts.
 const assert = require('assert');
+const crypto = require('crypto');
+const pool = require('../db');
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
 
 function client() {
@@ -41,7 +43,31 @@ function client() {
   await owner('POST', `/api/leases/${leaseId}/decision`, { accept: false }, 409);
   assert.strictEqual((await tenant('GET', '/api/leases'))[0].status, 'active');
   await owner('DELETE', `/api/listings/${id}`, null, 404);
+  const boss = client();
+  await boss('POST', '/register', { username: `boss_${tag}`, password }, 201);
+  await pool.execute("UPDATE users SET role = 'admin' WHERE username = ?", [`boss_${tag}`]);
+  await boss('POST', '/login', { username: `boss_${tag}`, password });
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...Array(20000).fill(0)]).toString('base64');
+  await owner('POST', `/api/listings/${id}/photo`, { jpeg }, 201);
+  await tenant('GET', `/api/listings/${id}/photo`);
+  await tenant('GET', '/api/admin/users', null, 403);
+  await boss('POST', `/api/admin/listings/${id}`, { hidden: true });
+  assert(!(await tenant('GET', '/api/listings')).some((l) => l.id === id));
+  const me = await owner('GET', '/api/me');
+  await boss('POST', `/api/admin/users/${me.id}`, { suspended: true });
+  await owner('GET', '/api/me', null, 401);
+  await tenant('POST', '/api/account', { currentPassword: 'wrong', email: `${tag}@example.com` }, 403);
+  await tenant('POST', '/api/account', { currentPassword: password, email: `${tag}@example.com` });
+  await anon('POST', '/forgot', { email: `${tag}@example.com` });
+  await anon('POST', '/reset', { token: 'bad', password }, 400);
+  const who = await tenant('GET', '/api/me');
+  await pool.execute('REPLACE INTO password_resets VALUES (?, ?, NOW() + INTERVAL 5 MINUTE)',
+    [who.id, crypto.createHash('sha256').update(tag).digest('hex')]);
+  await anon('POST', '/reset', { token: tag, password: 'Pilau-ya-leo-9' });
+  await tenant('GET', '/api/me', null, 401);
+  await tenant('POST', '/login', { username: who.username, password: 'Pilau-ya-leo-9' });
   await tenant('POST', '/logout');
   await tenant('GET', '/api/me', null, 401);
+  await pool.end();
   console.log('All end-to-end checks passed.');
 })().catch((e) => { console.error(e.message); process.exit(1); });

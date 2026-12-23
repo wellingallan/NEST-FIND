@@ -13,8 +13,16 @@ const { db } = require('../config');
     .catch((e) => { if (!/ACCESS_?DENIED/.test(e.code)) throw e; });
   await conn.query(`USE ${name}`);
   await conn.query(sql.replace(/^(CREATE DATABASE[^;]*;|USE [^;]*;)/gm, ''));
-  const [cols] = await conn.query("SHOW COLUMNS FROM users LIKE 'role'");
-  if (!cols.length) await conn.query("ALTER TABLE users ADD COLUMN role ENUM('tenant','landlord') NOT NULL DEFAULT 'tenant'");
+  const add = async (table, column, definition) => {
+    const [found] = await conn.query(`SHOW COLUMNS FROM ${table} LIKE '${column}'`);
+    if (!found.length) await conn.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  };
+  await add('users', 'role', "ENUM('tenant','landlord','admin') NOT NULL DEFAULT 'tenant'");
+  await conn.query("ALTER TABLE users MODIFY role ENUM('tenant','landlord','admin') NOT NULL DEFAULT 'tenant'");
+  await add('users', 'email', 'VARCHAR(120) NULL UNIQUE');
+  await add('users', 'suspended', 'BOOLEAN NOT NULL DEFAULT 0');
+  await add('users', 'verified', 'BOOLEAN NOT NULL DEFAULT 0');
+  await add('listings', 'hidden', 'BOOLEAN NOT NULL DEFAULT 0');
   await conn.end();
   console.log('Database schema applied.');
 })().catch((e) => {

@@ -24,3 +24,5 @@ svg circle:hover, svg circle:focus { fill: var(--sun); }
 svg text { font-size: 10px; fill: var(--ink); }
 #chat p { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: fit-content; max-width: 80%; overflow-wrap: anywhere; }
 #chat p.me { margin-left: auto; background: var(--leaf); }
+img { max-width: 100%; border-radius: 4px; }
+#account { max-width: 360px; }

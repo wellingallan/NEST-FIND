@@ -12,13 +12,13 @@
 </header>
 <nav>
   <button data-page="browse">Browse</button><button data-page="map">Map</button><button data-page="messages">Messages</button>
-  <button data-page="lease">Lease</button><button data-page="dashboard">Dashboard</button><button data-page="profile">Profile</button>
+  <button data-page="lease">Lease</button><button data-page="dashboard">Dashboard</button><button data-page="profile">Profile</button><button data-page="admin" id="admin-tab" hidden>Admin</button>
 </nav>
 <main>
   <div id="message" role="alert" aria-live="polite"></div>
   <section id="browse">
     <div class="row"><select id="f-hood" aria-label="Neighbourhood"><option value="">All neighbourhoods</option></select>
-    <input id="f-rent" type="number" min="0" step="1000" placeholder="Max rent, KSh" aria-label="Maximum rent"></div>
+    <input id="f-rent" type="number" min="0" step="1000" placeholder="Max rent, KSh" aria-label="Maximum rent"><select id="f-beds" aria-label="Bedrooms"><option value="">Any size</option><option value="0">Bedsitter</option><option value="1">1 bedroom</option><option value="2">2 bedrooms</option><option value="3">3 or more</option></select></div>
     <div id="cards"></div>
   </section>
   <section id="map"><svg id="svg" viewBox="0 0 360 300" role="group" aria-label="Schematic map of Nairobi"></svg><div id="pin"></div></section>
@@ -37,7 +37,12 @@
         <button>Publish listing</button></form></div>
   </section>
   <section id="profile"><div id="who"></div><p id="prof-t">Tenant view: browse homes, message landlords and sign leases.</p>
-    <p id="prof-l">Landlord view: publish homes, reply to tenants and countersign leases.</p><button id="logout">Log out</button></section>
+    <p id="prof-l">Landlord view: publish homes, reply to tenants and countersign leases.</p><form id="account"><h2>Account settings</h2>
+      <input name="email" type="email" maxlength="120" placeholder="Email for password reset" aria-label="Email">
+      <input name="newPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="New password (optional)" aria-label="New password">
+      <input name="currentPassword" type="password" required autocomplete="current-password" placeholder="Current password" aria-label="Current password">
+      <button>Save changes</button></form><button id="logout">Log out</button></section>
+  <section id="admin"></section>
 </main>
 <script src="common.js"></script><script src="app.js"></script>
 </body>

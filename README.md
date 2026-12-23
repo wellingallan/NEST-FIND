@@ -72,6 +72,12 @@ npm start            # http://localhost:3000
 Rules: username 3-30 chars (`A-Z a-z 0-9 _ . -`), password 8-72 chars, data up to 2000 chars.
 Auth routes are limited to 10 requests per 15 minutes per IP.
 
+## Admin, password reset and photos
+- Make an admin: register the account, then `npm run make-admin -- <username>`. Admins verify or suspend users and hide listings.
+- Password reset needs an email saved under Profile, plus `RESEND_API_KEY` and `MAIL_FROM` in production. Set `APP_URL` if you use a custom domain.
+- Landlords can add one photo per listing.
+- Tests: start the server with `AUTH_LIMIT=100`, then `npm test`.
+
 ## Deploy (Render + managed MySQL)
 1. Create a MySQL service (Aiven's Developer plan is about $5/month). Note its host, port, user, password, database and CA certificate.
 2. In Render choose New > Blueprint and select this repo (`render.yaml`). Enter the `DB_*` values when asked.

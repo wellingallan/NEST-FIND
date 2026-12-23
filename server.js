@@ -24,7 +24,9 @@ const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), BCRYP
 if (config.trustProxy) app.set('trust proxy', config.trustProxy);
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(express.json({ limit: '10kb' }));
+const smallJson = express.json({ limit: '10kb' });
+const photoJson = express.json({ limit: '600kb' });
+app.use((req, res, next) => (/^\/api\/listings\/\d+\/photo$/i.test(req.path) ? photoJson : smallJson)(req, res, next));
 
 const sessionStore = new MySQLStore({}, pool);
 
@@ -46,7 +48,7 @@ app.use(
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: Number(process.env.AUTH_LIMIT) || 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Too many attempts. Try again in 15 minutes.' },
@@ -65,6 +67,10 @@ app.get(['/submit.html', '/app.html'], (req, res) => {
 
 // Only the public/ folder is served; server code is never exposed.
 app.use(express.static(PUBLIC_DIR));
+
+const account = require('./account');
+app.post('/forgot', authLimiter, account.forgot);
+app.post('/reset', authLimiter, account.reset);
 
 app.post('/register', authLimiter, async (req, res) => {
   const { username, password, role = 'tenant' } = req.body || {};
@@ -103,10 +109,10 @@ app.post('/login', authLimiter, async (req, res) => {
     return res.status(400).json({ error: 'Username and password required' });
   }
   try {
-    const [rows] = await pool.execute('SELECT id, password FROM users WHERE username = ?', [username]);
+    const [rows] = await pool.execute('SELECT id, password, suspended FROM users WHERE username = ?', [username]);
     const user = rows[0];
     const match = await bcrypt.compare(password, user ? user.password : DUMMY_HASH);
-    if (!user || !match) {
+    if (!user || !match || user.suspended) {
       return res.status(401).json({ error: 'Invalid username or password' });
     }
     // New session ID on login prevents session fixation.

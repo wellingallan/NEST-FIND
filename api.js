@@ -1,6 +1,9 @@
 // Listings, messages and leases. Every route requires a session; roles are read from the database.
 const router = require('express').Router();
 const pool = require('./db');
+const bcrypt = require('bcrypt');
+const rateLimit = require('express-rate-limit');
+const { endSessions } = require('./account');
 
 const HOODS = ['Westlands', 'Kilimani', 'Kileleshwa', 'Lavington', 'Parklands', 'South B', 'South C', "Lang'ata", 'Kasarani', 'Roysambu', 'Embakasi', 'Rongai'];
 
@@ -28,16 +31,18 @@ function only(role) {
 
 router.use(route(async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: 'Unauthorized' });
-  [req.user] = await q('SELECT id, username, role, created_at FROM users WHERE id = ?', [req.session.userId]);
-  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  [req.user] = await q('SELECT id, username, role, email, verified, suspended, created_at FROM users WHERE id = ?', [req.session.userId]);
+  if (!req.user || req.user.suspended) return res.status(401).json({ error: 'Unauthorized' });
   req.next();
 }));
 
 router.get('/me', (req, res) => res.json({ ...req.user, neighbourhoods: HOODS }));
 
 router.get('/listings', route(async (req, res) => {
-  res.json(await q(`SELECT l.*, u.username AS landlord FROM listings l JOIN users u ON u.id = l.landlord_id
-    ORDER BY l.id DESC`));
+  res.json(await q(`SELECT l.*, u.username AS landlord, u.verified, p.listing_id IS NOT NULL AS has_photo
+    FROM listings l JOIN users u ON u.id = l.landlord_id LEFT JOIN listing_photos p ON p.listing_id = l.id
+    WHERE ? = 'admin' OR l.landlord_id = ? OR (l.hidden = 0 AND u.suspended = 0) ORDER BY l.id DESC`,
+    [req.user.role, req.user.id]));
 }));
 
 router.post('/listings', only('landlord'), route(async (req, res) => {
@@ -103,7 +108,7 @@ router.post('/leases', only('tenant'), route(async (req, res) => {
       date.toISOString().slice(0, 10) !== b.startDate || b.startDate < today) {
     fail(400, 'Choose a start date from today onwards.');
   }
-  const [listing] = await q("SELECT rent FROM listings WHERE id = ? AND status = 'available'", [listingId]);
+  const [listing] = await q("SELECT rent FROM listings WHERE id = ? AND status = 'available' AND hidden = 0", [listingId]);
   if (!listing) fail(409, 'This home is no longer available.');
   const [dup] = await q("SELECT id FROM leases WHERE listing_id = ? AND tenant_id = ? AND status = 'pending'",
     [listingId, req.user.id]);
@@ -138,6 +143,59 @@ router.post('/leases/:id/decision', only('landlord'), route(async (req, res) => 
   } finally {
     conn.release();
   }
+}));
+
+router.post('/listings/:id/photo', only('landlord'), route(async (req, res) => {
+  const id = int(req.params.id, 1, 4e9, 'Listing');
+  const [own] = await q('SELECT id FROM listings WHERE id = ? AND landlord_id = ?', [id, req.user.id]);
+  if (!own) fail(404, 'Listing not found.');
+  const data = Buffer.from(String(req.body?.jpeg || ''), 'base64');
+  if (data.length > 400000 || data[0] !== 0xff || data[1] !== 0xd8 || data[2] !== 0xff) fail(400, 'Choose a JPEG photo under 400 KB.');
+  await q('REPLACE INTO listing_photos VALUES (?, ?)', [id, data]);
+  res.status(201).json({ message: 'Photo saved' });
+}));
+
+router.get('/listings/:id/photo', route(async (req, res) => {
+  const [photo] = await q('SELECT data FROM listing_photos WHERE listing_id = ?', [int(req.params.id, 1, 4e9, 'Listing')]);
+  if (!photo) fail(404, 'No photo.');
+  res.type('image/jpeg').send(photo.data);
+}));
+
+router.post('/account', rateLimit({ windowMs: 900000, limit: 10, message: { error: 'Too many attempts. Try again later.' } }), route(async (req, res) => {
+  const { currentPassword, email, newPassword } = req.body || {};
+  const [row] = await q('SELECT password FROM users WHERE id = ?', [req.user.id]);
+  if (!(await bcrypt.compare(String(currentPassword || ''), row.password))) fail(403, 'Current password is wrong.');
+  if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120)) fail(400, 'Enter a valid email.');
+  if (newPassword && (newPassword.length < 8 || Buffer.byteLength(newPassword) > 72)) fail(400, 'Password must be 8-72 characters.');
+  if (email) await q('UPDATE users SET email = ? WHERE id = ?', [email, req.user.id])
+    .catch((e) => fail(e.code === 'ER_DUP_ENTRY' ? 409 : 500, 'That email cannot be used.'));
+  if (newPassword) {
+    await q('UPDATE users SET password = ? WHERE id = ?', [await bcrypt.hash(newPassword, 12), req.user.id]);
+    await endSessions(req.user.id);
+    req.session.destroy(() => res.json({ loggedOut: true }));
+    return;
+  }
+  res.json({ message: 'Saved' });
+}));
+
+router.get('/admin/users', only('admin'), route(async (req, res) => {
+  res.json(await q("SELECT id, username, role, verified, suspended FROM users WHERE role <> 'admin' ORDER BY id DESC"));
+}));
+
+router.post('/admin/users/:id', only('admin'), route(async (req, res) => {
+  const id = int(req.params.id, 1, 4e9, 'User');
+  const { verified, suspended } = req.body || {};
+  if (typeof verified === 'boolean') await q("UPDATE users SET verified = ? WHERE id = ? AND role = 'landlord'", [verified, id]);
+  if (typeof suspended === 'boolean') {
+    await q("UPDATE users SET suspended = ? WHERE id = ? AND role <> 'admin'", [suspended, id]);
+    if (suspended) await endSessions(id);
+  }
+  res.json({ message: 'Updated' });
+}));
+
+router.post('/admin/listings/:id', only('admin'), route(async (req, res) => {
+  await q('UPDATE listings SET hidden = ? WHERE id = ?', [req.body?.hidden === true, int(req.params.id, 1, 4e9, 'Listing')]);
+  res.json({ message: 'Updated' });
 }));
 
 router.use((err, req, res, next) => {
