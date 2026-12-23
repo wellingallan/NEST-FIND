@@ -20,6 +20,10 @@ const config = {
     user: required('DB_USER'),
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'user_auth_db',
+    // Managed MySQL: DB_SSL=true verifies the server; DB_CA holds the provider's CA certificate (PEM text).
+    ...(process.env.DB_SSL === 'true' && {
+      ssl: { rejectUnauthorized: true, ...(process.env.DB_CA && { ca: process.env.DB_CA.replace(/\\n/g, '\n') }) },
+    }),
   },
 };
 

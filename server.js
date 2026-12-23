@@ -26,13 +26,7 @@ app.disable('x-powered-by');
 app.use(helmet());
 app.use(express.json({ limit: '10kb' }));
 
-const sessionStore = new MySQLStore({
-  host: config.db.host,
-  port: config.db.port,
-  user: config.db.user,
-  password: config.db.password,
-  database: config.db.database,
-});
+const sessionStore = new MySQLStore({}, pool);
 
 app.use(
   session({
@@ -183,8 +177,8 @@ if (require.main === module) {
   });
   const shutdown = () => {
     server.close(async () => {
-      await pool.end();
       await sessionStore.close();
+      await pool.end();
       process.exit(0);
     });
   };

@@ -72,6 +72,13 @@ npm start            # http://localhost:3000
 Rules: username 3-30 chars (`A-Z a-z 0-9 _ . -`), password 8-72 chars, data up to 2000 chars.
 Auth routes are limited to 10 requests per 15 minutes per IP.
 
+## Deploy (Render + managed MySQL)
+1. Create a MySQL service (Aiven's Developer plan is about $5/month). Note its host, port, user, password, database and CA certificate.
+2. In Render choose New > Blueprint and select this repo (`render.yaml`). Enter the `DB_*` values when asked.
+3. The first start creates the tables. Do not run `db:seed` in production.
+
+Render's free web service sleeps after 15 idle minutes and is meant for demos, not production.
+
 ## Production checklist
 - Serve over HTTPS and set `NODE_ENV=production` and `COOKIE_SECURE=true`
 - Set `TRUST_PROXY=1` when behind a reverse proxy
