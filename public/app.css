@@ -1,0 +1,26 @@
+:root { --ink: #14332b; --green: #12694f; --leaf: #e4f0e9; --sun: #f2b134; --line: #cbd9d1; }
+body { background: #f7faf8; color: var(--ink); font-family: system-ui, sans-serif; }
+header, nav, .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+header { justify-content: space-between; padding: 12px 16px; background: var(--ink); color: #fff; }
+nav { padding: 8px 16px; border-bottom: 1px solid var(--line); }
+main { max-width: 860px; margin: auto; padding: 16px; }
+section:not(.on), #dash-t:not(.on), #dash-l:not(.on), #prof-t:not(.on), #prof-l:not(.on) { display: none; }
+button { background: var(--green); }
+button:hover { background: var(--ink); }
+nav button { background: none; color: var(--ink); }
+nav button:hover, nav button.on, .roles button.on { background: var(--sun); color: var(--ink); }
+input, select, textarea { padding: 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; min-width: 0; }
+input[type="number"] { margin-bottom: 0; }
+form input, form select, form textarea { margin-bottom: 8px; }
+.row input, .row button { margin: 0; }
+#send input { flex: 1; }
+#cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+.item { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.price { font-size: 1.3rem; font-weight: 700; color: var(--green); }
+svg { width: 100%; background: var(--leaf); border-radius: 8px; }
+svg path { fill: none; stroke: #fff; stroke-width: 7; }
+svg circle { fill: var(--green); stroke: #fff; stroke-width: 2; cursor: pointer; }
+svg circle:hover, svg circle:focus { fill: var(--sun); }
+svg text { font-size: 10px; fill: var(--ink); }
+#chat p { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: fit-content; max-width: 80%; overflow-wrap: anywhere; }
+#chat p.me { margin-left: auto; background: var(--leaf); }

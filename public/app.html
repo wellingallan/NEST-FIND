@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEST FIND</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <strong>NEST FIND</strong>
+  <span class="roles"><button data-role="tenant">Tenant</button><button data-role="landlord">Landlord</button></span>
+</header>
+<nav>
+  <button data-page="browse">Browse</button><button data-page="map">Map</button><button data-page="messages">Messages</button>
+  <button data-page="lease">Lease</button><button data-page="dashboard">Dashboard</button><button data-page="profile">Profile</button>
+</nav>
+<main>
+  <div id="message" role="alert" aria-live="polite"></div>
+  <section id="browse">
+    <div class="row"><select id="f-hood" aria-label="Neighbourhood"><option value="">All neighbourhoods</option></select>
+    <input id="f-rent" type="number" min="0" step="1000" placeholder="Max rent, KSh" aria-label="Maximum rent"></div>
+    <div id="cards"></div>
+  </section>
+  <section id="map"><svg id="svg" viewBox="0 0 360 300" role="group" aria-label="Schematic map of Nairobi"></svg><div id="pin"></div></section>
+  <section id="messages"><div id="threads" class="row"></div><div id="chat"></div>
+    <form id="send" class="row"><input name="body" maxlength="1000" required placeholder="Write a message" aria-label="Message"><button>Send</button></form></section>
+  <section id="lease"><div id="wizard"></div><h2>Your leases</h2><div id="leases"></div></section>
+  <section id="dashboard">
+    <div id="dash-t"></div>
+    <div id="dash-l"><div id="mine"></div>
+      <form id="add"><h2>List a home</h2>
+        <input name="title" required minlength="3" maxlength="80" placeholder="Title" aria-label="Title">
+        <select name="neighbourhood" aria-label="Neighbourhood"></select>
+        <input name="rent" type="number" min="1000" max="2000000" required placeholder="Monthly rent, KSh" aria-label="Monthly rent">
+        <input name="bedrooms" type="number" min="0" max="10" required placeholder="Bedrooms (0 = bedsitter)" aria-label="Bedrooms">
+        <textarea name="description" maxlength="500" placeholder="Water, parking, security" aria-label="Description"></textarea>
+        <button>Publish listing</button></form></div>
+  </section>
+  <section id="profile"><div id="who"></div><p id="prof-t">Tenant view: browse homes, message landlords and sign leases.</p>
+    <p id="prof-l">Landlord view: publish homes, reply to tenants and countersign leases.</p><button id="logout">Log out</button></section>
+</main>
+<script src="common.js"></script><script src="app.js"></script>
+</body>
+</html>

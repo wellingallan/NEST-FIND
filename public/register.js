@@ -8,7 +8,7 @@ document.getElementById('register').addEventListener('submit', async (e) => {
   if (!validateCredentials(username, password)) return;
 
   try {
-    const { ok, data } = await postJSON('/register', { username, password });
+    const { ok, data } = await postJSON('/register', { username, password, role: form.elements.role.value });
     if (ok) {
       showMessage('Registration successful! You can now log in.', false);
       form.reset();

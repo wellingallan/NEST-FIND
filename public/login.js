@@ -11,7 +11,7 @@ document.getElementById('login').addEventListener('submit', async (e) => {
     const { ok, data } = await postJSON('/login', { username, password });
     if (ok) {
       form.reset();
-      window.location.href = 'submit.html';
+      window.location.href = 'app.html';
     } else {
       showMessage(data.error || 'Login failed.');
     }

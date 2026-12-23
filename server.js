@@ -64,16 +64,16 @@ function isAuthenticated(req, res, next) {
 }
 
 // Protected page: redirect to login instead of returning raw JSON.
-app.get('/submit.html', (req, res) => {
+app.get(['/submit.html', '/app.html'], (req, res) => {
   if (!req.session.userId) return res.redirect('/login.html');
-  res.sendFile(path.join(PUBLIC_DIR, 'submit.html'));
+  res.sendFile(path.join(PUBLIC_DIR, req.path.toLowerCase().includes('app') ? 'app.html' : 'submit.html'));
 });
 
 // Only the public/ folder is served; server code is never exposed.
 app.use(express.static(PUBLIC_DIR));
 
 app.post('/register', authLimiter, async (req, res) => {
-  const { username, password } = req.body || {};
+  const { username, password, role = 'tenant' } = req.body || {};
   if (typeof username !== 'string' || typeof password !== 'string') {
     return res.status(400).json({ error: 'Username and password required' });
   }
@@ -87,9 +87,12 @@ app.post('/register', authLimiter, async (req, res) => {
       error: `Password must be ${PASSWORD_MIN}-${PASSWORD_MAX} characters.`,
     });
   }
+  if (role !== 'tenant' && role !== 'landlord') {
+    return res.status(400).json({ error: 'Role must be tenant or landlord' });
+  }
   try {
     const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
-    await pool.execute('INSERT INTO users (username, password) VALUES (?, ?)', [username, hash]);
+    await pool.execute('INSERT INTO users (username, password, role) VALUES (?, ?, ?)', [username, hash, role]);
     res.status(201).json({ message: 'User registered successfully' });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
@@ -160,6 +163,8 @@ app.post('/logout', (req, res) => {
     res.json({ message: 'Logged out successfully' });
   });
 });
+
+app.use('/api', require('./api'));
 
 app.get('/healthz', (req, res) => res.json({ status: 'ok' }));
 

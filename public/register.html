@@ -14,6 +14,11 @@
             <input type="text" id="reg-username" name="username" autocomplete="username" minlength="3" maxlength="30" required />
             <label for="reg-password">Password:</label>
             <input type="password" id="reg-password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required />
+            <label for="reg-role">I am a:</label>
+            <select id="reg-role" name="role">
+                <option value="tenant">Tenant looking for a home</option>
+                <option value="landlord">Landlord with homes to let</option>
+            </select>
             <button type="submit">Register</button>
         </form>
         <p>Already have an account? <a href="login.html">Login here</a></p>

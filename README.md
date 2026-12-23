@@ -1,6 +1,6 @@
 # NEST FIND
 
-Authentication backend and starter frontend for NEST FIND: registration, login and data submission, built with Node.js, Express and MySQL.
+Tenant-landlord rental platform for Nairobi: browse, map, messages and leases, built with Node.js, Express and MySQL.
 
 ## Features
 - Registration and login with bcrypt-hashed passwords (12 rounds)
@@ -11,7 +11,9 @@ Authentication backend and starter frontend for NEST FIND: registration, login a
 ## Project structure
 ```
 public/        Static frontend (the only folder served to the browser)
-server.js      Express app and routes
+server.js      Express app and auth routes
+api.js         Listings, messages and leases
+test/          e2e.js (run `npm test` with the server running)
 config.js      Environment configuration and startup checks
 db.js          MySQL connection pool
 schema.sql     Database schema
@@ -39,6 +41,7 @@ Create the database (the DB user needs CREATE privilege for this step):
 
 ```bash
 npm run db:init
+npm run db:seed   # optional sample Nairobi listings
 ```
 
 Start the app:
@@ -55,6 +58,16 @@ npm start            # http://localhost:3000
 | POST | `/submit` | yes | `{data}` | 200 |
 | POST | `/logout` | no | none | 200 |
 | GET | `/healthz` | no | none | 200 |
+| GET | `/api/me` | yes | none | 200 |
+| GET | `/api/listings` | yes | none | 200 |
+| POST | `/api/listings` | landlord | `{title, neighbourhood, rent, bedrooms, description}` | 201 |
+| DELETE | `/api/listings/:id` | owner | none | 200 |
+| GET, POST | `/api/messages` | yes | `{listingId, body, recipientId}` (recipient: landlords only) | 200, 201 |
+| GET | `/api/leases` | yes | none | 200 |
+| POST | `/api/leases` | tenant | `{listingId, startDate, months, signature}` | 201 |
+| POST | `/api/leases/:id/decision` | owner | `{accept, signature}` | 200 |
+
+`/register` also takes `role`: `tenant` (default) or `landlord`.
 
 Rules: username 3-30 chars (`A-Z a-z 0-9 _ . -`), password 8-72 chars, data up to 2000 chars.
 Auth routes are limited to 10 requests per 15 minutes per IP.
